@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#111310"><meta name="description" content="A space to write scenes, and a world to get lost in."><title>Autumn Dreams — Scene Studio</title><link rel="stylesheet" href="/style.css"><script src="/scenes.js" defer></script><script src="/app.js?v=vercel-1" defer></script></head>
+<body>
+<header class="topbar">
+ <button id="menuBtn" class="menu-toggle icon-btn" aria-label="Open manuscript menu">☰</button>
+ <a href="#" class="brand" aria-label="Scene Studio home"><span class="brandmark">✳</span><span>scene<span class="brand-alt">studio</span></span></a>
+ <div class="top-project"><span class="small-muted">MANUSCRIPT</span><span>Autumn Dreams</span></div>
+ <div class="top-actions"><div class="mode-switch" role="group" aria-label="Workspace mode"><button id="readBtn" class="active">Read</button><button id="writeBtn" hidden data-admin>Write</button></div><button class="icon-btn" id="themeBtn" title="Change reading theme" aria-label="Change theme">☾</button><button class="icon-btn" id="focusBtn" title="Focus mode" aria-label="Toggle focus mode">⛶</button><button id="exportBtn" class="outline-btn">Export</button><button id="adminBtn" class="outline-btn admin-btn" type="button">Admin</button></div>
+</header>
+<div class="shell">
+ <aside class="sidebar" id="sidebar">
+  <div class="sidebar-inner">
+   <div class="project-cover"><div class="book-mark">A<span>D</span></div><div><div class="small-muted">YOUR MANUSCRIPT</div><div class="project-name">Autumn Dreams</div><div class="subtle">Screenplay</div></div></div>
+   <div class="sidebar-heading"><span>SCENES</span><button id="newBtn" hidden data-admin class="plus-btn" title="New scene" aria-label="New scene">＋</button></div>
+   <nav id="sceneList" aria-label="Scenes"></nav>
+   <button class="new-link" id="newLink" hidden data-admin>＋ <span>New scene</span></button>
+   <div class="sidebar-divider"></div>
+   <div class="sidebar-heading">MANUSCRIPT</div>
+   <button class="sidebar-action" id="importBtn" hidden data-admin><span>↥</span> Import text</button>
+   <button class="sidebar-action" id="notesBtn" hidden data-admin><span>✎</span> Scene notes</button>
+   <button class="sidebar-action" id="overviewBtn"><span>▤</span> Scene overview</button>
+   <button class="sidebar-action mobile-export" id="mobileExport"><span>↧</span> Export manuscript</button>
+   <input type="file" id="fileInput" accept=".txt,.fountain,.md,text/plain" hidden>
+   <button class="sidebar-action" id="adminSideBtn"><span>⚿</span> Admin access</button><div class="sidebar-end"><span class="saved-mark"></span><span id="savedText">Reader access</span></div>
+  </div>
+ </aside>
+ <main class="main" id="main">
+  <section class="hero" id="hero">
+   <div class="hero-inner">
+    <div class="eyebrow"><span></span> <span id="heroTag">SCENE 01</span><span class="hairline"></span> AUTUMN DREAMS</div>
+    <h1 id="heroTitle">The Park Bench</h1>
+    <p id="heroCaption">A quiet evening. An unexpected encounter.</p>
+    <div class="hero-meta"><span id="heroSetting">Early autumn · Evening</span><span class="meta-dot">·</span><span id="readTime"></span></div>
+   </div>
+   <span class="hero-bottom"></span>
+  </section>
+  <div class="reading-layout" id="readingLayout">
+   <section class="manuscript">
+    <div class="reader-toolbar"><div class="reader-label"><span class="tiny-line"></span> THE SCREENPLAY</div><div class="reader-actions"><button id="fontDown" class="text-btn" title="Decrease text size">A−</button><button id="fontUp" class="text-btn" title="Increase text size">A+</button><span class="tool-separator"></span><button id="editSceneBtn" hidden data-admin class="text-btn">✎ Edit scene</button></div></div>
+    <div class="page-heading"><div class="scene-index" id="sceneIndex">Scene I</div><h2 id="slugline">EXT. THE PARK BENCH — EARLY AUTUMN — EVENING</h2><div class="ornament"><span></span>✳<span></span></div></div>
+    <article id="reader" tabindex="-1"></article>
+    <div class="the-end" id="sceneEnd"><div class="ornament"><span></span>✳<span></span></div> <span>END OF SCENE</span></div>
+    <div class="next-actions"><button id="prevScene" class="outline-btn">Previous scene</button><button id="nextScene" class="outline-btn">Next scene</button></div>
+   </section>
+   <aside class="context" id="context">
+    <div class="context-inner"><div class="side-kicker">IN THIS SCENE</div><h3 id="contextTitle">The Park Bench</h3><div class="context-meta" id="contextMeta"></div><div class="context-divider"></div>
+    <div id="castSection"><div class="side-kicker">CHARACTERS</div><div class="character"><div class="avatar leo">L</div><div><b>Leo</b><small>The writer</small></div></div><div class="character"><div class="avatar maple">M</div><div><b>Maple</b><small>The stranger</small></div></div><div class="context-divider"></div></div>
+    <div class="side-kicker">SCENE BEATS</div><nav id="beatList"></nav><div class="context-divider"></div><div class="side-kicker">READING PROGRESS</div><div class="progress-track"><div id="progressFill"></div></div><div class="progress-label"><span id="progressLabel">0% read</span><button class="bare" id="topBtn">Back to top</button></div>
+    </div>
+   </aside>
+  </div>
+  <section id="editorPane" class="editor-pane" hidden>
+   <div class="editor-top"><div><div class="eyebrow">WRITING DESK</div><h2>Edit your scene</h2></div><div class="editor-top-actions"><button id="deleteBtn" class="text-btn danger">Delete scene</button><button id="doneBtn" class="primary-btn">Done writing</button></div></div>
+   <div class="editor-details"><label>Scene title<input id="sceneName" maxlength="180" placeholder="Scene title"></label><label>Scene heading<input id="sceneSlug" maxlength="280" placeholder="INT. LOCATION — TIME"></label></div>
+   <div class="editor-grid"><section class="editor-card"><div class="editor-card-bar"><b>Manuscript</b><div class="format-actions"><button id="actionFormat" title="Add action">Action</button><button id="dialogueFormat" title="Add dialogue">Dialogue</button><button id="poemFormat" title="Add verse">Verse</button><button id="thoughtFormat" title="Add thought">Thought</button></div></div><textarea id="scriptEditor" maxlength="180000" spellcheck="true" placeholder="The scene begins..."></textarea><div class="editor-footer"><span>Blank line separates blocks · NAME: for dialogue · &gt; for verse</span><span id="wordCount"></span></div></section><section class="editor-card live-preview"><div class="editor-card-bar"><b>Live reading preview</b></div><div id="preview" class="preview-content"></div></section></div>
+   <label class="notes-label">Scene notes<textarea id="sceneNotes" maxlength="30000" placeholder="Mood, setting, character intentions..."></textarea></label>
+  </section>
+  <footer><span>Autumn Dreams</span><span>Scene Studio · A space to write.</span></footer>
+ </main>
+</div>
+<dialog id="dialog"><form method="dialog" class="dialog-card"><button value="cancel" class="close-dialog" aria-label="Close">×</button><h2 id="dialogTitle"></h2><div id="dialogContent"></div></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body></html>
