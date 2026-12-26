@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#111310"><meta name="description" content="A space to write scenes, and a world to get lost in."><title>Autumn Dreams — Scene Studio</title><link rel="stylesheet" href="/style.css"><script src="/scenes.js" defer></script><script src="/app.js?v=vercel-1" defer></script></head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#111310"><meta name="description" content="A space to write scenes, and a world to get lost in."><title>Shire — Autumn Dreams</title><link rel="stylesheet" href="/style.css?v=shire-1"><script src="/scenes.js?v=shire-1" defer></script><script src="/app.js?v=shire-1" defer></script></head>
 <body>
 <header class="topbar">
  <button id="menuBtn" class="menu-toggle icon-btn" aria-label="Open manuscript menu">☰</button>
- <a href="#" class="brand" aria-label="Scene Studio home"><span class="brandmark">✳</span><span>scene<span class="brand-alt">studio</span></span></a>
+ <a href="#" class="brand" aria-label="Shire home" id="homeBrand"><span class="brandmark">✳</span><span>Shire</span></a>
  <div class="top-project"><span class="small-muted">MANUSCRIPT</span><span>Autumn Dreams</span></div>
- <div class="top-actions"><div class="mode-switch" role="group" aria-label="Workspace mode"><button id="readBtn" class="active">Read</button><button id="writeBtn" hidden data-admin>Write</button></div><button class="icon-btn" id="themeBtn" title="Change reading theme" aria-label="Change theme">☾</button><button class="icon-btn" id="focusBtn" title="Focus mode" aria-label="Toggle focus mode">⛶</button><button id="exportBtn" class="outline-btn">Export</button><button id="adminBtn" class="outline-btn admin-btn" type="button">Admin</button></div>
+ <div class="top-actions"><div class="mode-switch" role="group" aria-label="Workspace mode"><button id="homeBtn" class="active">Overview</button><button id="readBtn">Read</button><button id="writeBtn" hidden data-admin>Write</button></div><button class="icon-btn" id="themeBtn" title="Change reading theme" aria-label="Change theme">☾</button><button class="icon-btn" id="focusBtn" title="Focus mode" aria-label="Toggle focus mode">⛶</button><button id="exportBtn" class="outline-btn">Export</button><button id="adminBtn" class="outline-btn admin-btn" type="button">Admin</button></div>
 </header>
 <div class="shell">
  <aside class="sidebar" id="sidebar">
   <div class="sidebar-inner">
-   <div class="project-cover"><div class="book-mark">A<span>D</span></div><div><div class="small-muted">YOUR MANUSCRIPT</div><div class="project-name">Autumn Dreams</div>
+   <div class="project-cover"><div class="book-mark">A<span>D</span></div><div><div class="small-muted">MANUSCRIPT</div><div class="project-name">Autumn Dreams</div>
    <p class="author-credit">Written by Prantik</p><div class="subtle">Screenplay</div></div></div>
    <div class="sidebar-heading"><span>SCENES</span><button id="newBtn" hidden data-admin class="plus-btn" title="New scene" aria-label="New scene">＋</button></div>
    <nav id="sceneList" aria-label="Scenes"></nav>
@@ -35,7 +35,11 @@
    </div>
    <span class="hero-bottom"></span>
   </section>
-  <div class="reading-layout" id="readingLayout">
+  <section class="overview-pane" id="overviewPane" aria-labelledby="overviewTitle">
+   <div class="overview-intro"><div><div class="eyebrow overview-kicker">AUTUMN DREAMS</div><h2>Story overview</h2><p class="overview-byline">Written by Prantik</p><p class="story-intro">An autumn evening brings two strangers together — a quiet writer and a girl whose warmth makes him see the ordinary differently.</p></div><div class="overview-book"><span class="book-mark">A<span>D</span></span><span>Screenplay<br><b id="sceneTotal">1 scene</b></span></div></div>
+   <div class="overview-card"><div class="overview-heading"><div><div class="side-kicker" id="overviewSceneNumber">SCENE 01 · NOTES</div><h2 id="overviewTitle">The Park Bench</h2><p class="subtle" id="overviewReadTime"></p></div><button id="beginReading" class="primary-btn">Read scene →</button></div><div class="scene-summary" id="sceneSummary"></div><div class="overview-end"><span class="subtle">The full screenplay opens in reading mode.</span><button id="beginReadingBottom" class="primary-btn">Read scene →</button></div></div>
+  </section>
+  <div class="reading-layout" id="readingLayout" hidden>
    <section class="manuscript">
     <div class="reader-toolbar"><div class="reader-label"><span class="tiny-line"></span> THE SCREENPLAY</div><div class="reader-actions"><button id="fontDown" class="text-btn" title="Decrease text size">A−</button><button id="fontUp" class="text-btn" title="Increase text size">A+</button><span class="tool-separator"></span><button id="editSceneBtn" hidden data-admin class="text-btn">✎ Edit scene</button></div></div>
     <div class="page-heading"><div class="scene-index" id="sceneIndex">Scene I</div><h2 id="slugline">EXT. THE PARK BENCH — EARLY AUTUMN — EVENING</h2><div class="ornament"><span></span>✳<span></span></div></div>
@@ -50,13 +54,21 @@
     </div>
    </aside>
   </div>
+  <section id="commentsPane" class="comments-pane" aria-labelledby="commentsTitle">
+   <div class="comments-header"><div><div class="side-kicker">READER REFLECTIONS</div><h2 id="commentsTitle">Leave a thought.</h2></div><span id="commentCount" class="subtle"></span></div>
+   <p class="subtle">Share your thoughts on this scene. Comments appear after the writer approves them.</p>
+   <form id="commentForm" class="comment-form"><label>Your name<input id="commentName" required maxlength="60" autocomplete="nickname" placeholder="Name or pen name"></label><label>Your comment<textarea id="commentBody" required maxlength="1500" rows="4" placeholder="What stayed with you?"></textarea></label><div class="comment-trap" aria-hidden="true"><label>Website<input id="commentWebsite" tabindex="-1" autocomplete="off"></label></div><div class="comment-submit"><span id="commentStatus" role="status" aria-live="polite"></span><button id="postComment" class="primary-btn" type="submit" disabled>Post comment</button></div></form>
+   <div id="commentsList" class="comments-list" aria-live="polite"><p class="subtle">Loading comments…</p></div>
+  </section>
   <section id="editorPane" class="editor-pane" hidden>
    <div class="editor-top"><div><div class="eyebrow">WRITING DESK</div><h2>Edit your scene</h2></div><div class="editor-top-actions"><button id="deleteBtn" class="text-btn danger">Delete scene</button><button id="doneBtn" class="primary-btn">Done writing</button></div></div>
    <div class="editor-details"><label>Scene title<input id="sceneName" maxlength="180" placeholder="Scene title"></label><label>Scene heading<input id="sceneSlug" maxlength="280" placeholder="INT. LOCATION — TIME"></label></div>
+   <label class="notes-label public-summary-label">Scene summary (public)<textarea id="sceneSummaryInput" maxlength="12000" rows="6" placeholder="Introduce the scene without revealing the entire screenplay…"></textarea></label>
+   <section class="cover-editor"><div id="coverPreview" class="cover-preview" role="img" aria-label="Current scene cover"></div><div class="cover-controls"><b>Scene cover photo</b><p class="subtle">Upload a new image for this scene. It will be resized automatically.</p><div class="cover-buttons"><button class="outline-btn" id="uploadCover" type="button">Change photo</button><button class="text-btn" id="resetCover" type="button">Reset cover</button></div><input id="coverInput" type="file" accept="image/jpeg,image/png,image/webp" hidden><p id="coverStatus" class="subtle" role="status"></p></div></section>
    <div class="editor-grid"><section class="editor-card"><div class="editor-card-bar"><b>Manuscript</b><div class="format-actions"><button id="actionFormat" title="Add action">Action</button><button id="dialogueFormat" title="Add dialogue">Dialogue</button><button id="poemFormat" title="Add verse">Verse</button><button id="thoughtFormat" title="Add thought">Thought</button></div></div><textarea id="scriptEditor" maxlength="180000" spellcheck="true" placeholder="The scene begins..."></textarea><div class="editor-footer"><span>Blank line separates blocks · NAME: for dialogue · &gt; for verse</span><span id="wordCount"></span></div></section><section class="editor-card live-preview"><div class="editor-card-bar"><b>Live reading preview</b></div><div id="preview" class="preview-content"></div></section></div>
-   <label class="notes-label">Scene notes<textarea id="sceneNotes" maxlength="30000" placeholder="Mood, setting, character intentions..."></textarea></label>
+   <label class="notes-label">Private scene notes<textarea id="sceneNotes" maxlength="30000" placeholder="Mood, setting, character intentions..."></textarea></label>
   </section>
-  <footer><span>Autumn Dreams</span><span>Scene Studio · A space to write.</span></footer>
+  <footer><span>Autumn Dreams</span><span>Shire · Written by Prantik</span></footer>
  </main>
 </div>
 <dialog id="dialog"><form method="dialog" class="dialog-card"><button value="cancel" class="close-dialog" aria-label="Close">×</button><h2 id="dialogTitle"></h2><div id="dialogContent"></div></form></dialog>

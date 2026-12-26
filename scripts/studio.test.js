@@ -4,8 +4,14 @@ import {handleRequest} from '../lib/studio.js';
 import {createSupabaseStore} from '../lib/supabase-store.js';
 import endpoint from '../api/studio.js';
 function memoryStore(){
- let credentials=null,manuscript=null;const sessions=new Map(),attempts=new Map();
+ let credentials=null,manuscript=null;const sessions=new Map(),attempts=new Map(),comments=new Map(),covers=new Map();
  return {
+  listComments:async(id,admin)=>[...comments.values()].filter(c=>c.scene_id===id&&(admin||c.approved)),
+  addComment:async row=>comments.set(row.id,row),
+  moderateComment:async(sceneId,id,action)=>{const c=comments.get(id);if(c?.scene_id!==sceneId)return;if(action==='delete')comments.delete(id);else c.approved=action==='approve'},
+  getCover:async id=>covers.get(id)||null,
+  saveCover:async(id,jpeg_base64)=>covers.set(id,{jpeg_base64}),
+  deleteCover:async id=>covers.delete(id),
   getCredentials:async()=>credentials,
   insertCredentials:async(salt,password_hash)=>{credentials??={salt,password_hash}},
   getManuscript:async()=>manuscript,
@@ -20,9 +26,9 @@ function memoryStore(){
 }
 const base='https://test.vercel.app';
 const env={ADMIN_PASSWORD:'FreshTestPassword123!'};
-function req(store,path,method='GET',body,token,extra={},vars=env){
+function req(store,path,method='GET',body,token,extra={},vars=env,query={}){
  const headers={...(body===undefined?{}:{'Content-Type':'application/json','Origin':base}),...(token?{'X-Autumn-Admin-Session':token}:{}),...extra};
- return handleRequest(new Request(base+'/api/studio?route='+encodeURIComponent(path),{method,headers,...(body===undefined?{}:{body:JSON.stringify(body)})}),store,vars);
+ return handleRequest(new Request(base+'/api/studio?'+new URLSearchParams({route:path,...query}),{method,headers,...(body===undefined?{}:{body:JSON.stringify(body)})}),store,vars);
 }
 test('only Scene 1 is preloaded; unconfigured deployment is safely read-only',async()=>{
  const data=await(await req(null,'/api/state')).json();
@@ -72,4 +78,53 @@ test('Vercel API entrypoint exposes Scene 1 without environment configuration',a
  if(process.env.SUPABASE_URL&&process.env.SUPABASE_SERVICE_ROLE_KEY)return;
  const res=await endpoint.fetch(new Request(base+'/api/studio?route=%2Fapi%2Fstate'));
  assert.equal(res.status,200);assert.equal((await res.json()).scenes[0].name,'The Park Bench');
+});
+
+test('existing manuscript receives Scene 1 overview without overwriting text; summaries save publicly',async()=>{
+ const store=memoryStore(),original=(await(await req(store,'/api/state')).json()).scenes[0];
+ assert.match(original.summary,/Scene 1 introduces Leo/);
+ const old={id:original.id,name:original.name,slugline:original.slugline,body:'Existing edited screenplay',notes:'private'};
+ await store.saveManuscript(0,JSON.stringify([old]));
+ let state=await(await req(store,'/api/state')).json();assert.equal(state.scenes[0].body,old.body);assert.match(state.scenes[0].summary,/ordinary evening/);assert.equal('notes' in state.scenes[0],false);
+ const token=(await(await req(store,'/api/admin/login','POST',{password:env.ADMIN_PASSWORD})).json()).sessionToken;
+ const next={...old,summary:'Updated public overview'};
+ assert.equal((await req(store,'/api/manuscript','PUT',{revision:1,scenes:[next]},token)).status,200);
+ state=await(await req(store,'/api/state')).json();assert.equal(state.scenes[0].summary,next.summary);assert.equal(state.scenes[0].body,old.body);
+});
+test('guest comments are scene-specific, pending by default, moderated only by admin, and rate limited',async()=>{
+ const store=memoryStore(),query={sceneId:'scene-1'};
+ const get=async token=>(await(await req(store,'/api/comments','GET',undefined,token,{},env,query)).json()).comments;
+ const comment={...query,name:'Reader',body:'Loved the scene <script>alert(1)</script>'};
+ assert.equal((await req(store,'/api/comments','POST',{...comment,sceneId:'invalid'})).status,404);
+ assert.equal((await req(store,'/api/comments','POST',{...comment,website:'spam'})).status,400);
+ assert.equal((await req(store,'/api/comments','POST',comment)).status,201);
+ assert.deepEqual(await get(),[]);
+ const token=(await(await req(store,'/api/admin/login','POST',{password:env.ADMIN_PASSWORD})).json()).sessionToken;
+ const list=await get(token);assert.equal(list.length,1);assert.equal(list[0].approved,false);
+ const mod={...query,id:list[0].id,action:'approve'};
+ assert.equal((await req(store,'/api/comments/moderate','POST',mod)).status,401);
+ assert.equal((await req(store,'/api/comments/moderate','POST',mod,token)).status,200);
+ assert.equal((await get())[0].body,comment.body);
+ await req(store,'/api/comments/moderate','POST',{...mod,action:'hide'},token);assert.deepEqual(await get(),[]);
+ await req(store,'/api/comments/moderate','POST',{...mod,action:'delete'},token);assert.deepEqual(await get(token),[]);
+ for(let i=0;i<2;i++)assert.equal((await req(store,'/api/comments','POST',comment)).status,201);
+ assert.equal((await req(store,'/api/comments','POST',comment)).status,429);
+});
+test('cover uploads require admin; valid images persist and reset to fallback',async()=>{
+ const store=memoryStore(),query={sceneId:'scene-1'},image=Buffer.from([255,216,255,224,1,2,255,217]).toString('base64');
+ const get=()=>req(store,'/api/cover','GET',undefined,null,{},env,query);
+ assert.equal((await get()).headers.get('location'),'/hero.png');
+ assert.equal((await req(store,'/api/cover','POST',{...query,image})).status,401);
+ const token=(await(await req(store,'/api/admin/login','POST',{password:env.ADMIN_PASSWORD})).json()).sessionToken;
+ assert.equal((await req(store,'/api/cover','POST',{...query,image:'not-an-image'},token)).status,400);
+ assert.equal((await req(store,'/api/cover','POST',{...query,image},token)).status,200);
+ const photo=await get();assert.equal(photo.headers.get('content-type'),'image/jpeg');assert.equal(Buffer.from(await photo.arrayBuffer()).toString('base64'),image);
+ assert.equal((await req(store,'/api/cover','POST',{...query,image:null},token)).status,200);assert.equal((await get()).headers.get('location'),'/hero.png');
+});
+test('missing Shire migration does not break the reading state or default artwork',async()=>{
+ const store=memoryStore();store.getCover=async()=>{throw Error('missing table')};store.listComments=store.getCover;
+ const query={sceneId:'scene-1'};
+ assert.equal((await req(store,'/api/state')).status,200);
+ assert.equal((await req(store,'/api/cover','GET',undefined,null,{},env,query)).status,302);
+ assert.equal((await req(store,'/api/comments','GET',undefined,null,{},env,query)).status,503);
 });

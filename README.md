@@ -1,12 +1,20 @@
-# Autumn Dreams — Scene Studio
+# Shire — Autumn Dreams
 
 A cinematic screenplay reading and writing website. **Scene 1 — The Park Bench** is already included in full (1,875 words). The reader, writing desk, original hero artwork, fonts, formatting, admin controls, and export features are bundled. This is the standalone Vercel edition of the project.
+
+## Upgrade an existing deployment to Shire
+Use your **existing** Supabase project, Vercel deployment, and environment variables. No database reset or new project is needed.
+1. Open your existing Supabase project → SQL Editor → New query.
+2. Paste all of `supabase/shire-migration.sql` and Run. This adds comments and scene cover tables without modifying the existing manuscript or admin credentials. Safe to run again.
+3. Deploy the updated code (or wait for your Git-connected Vercel project's automatic deployment). The overview works before migration, but comments and saved cover uploads need the new tables.
+4. Readers see the public scene summary and choose **Read scene**. Guests can submit comments; admins can approve, hide or delete them from **Admin → Manage comments**. Pending comments are not public.
+5. In **Admin → Writing desk**, edit the public scene summary independently of private notes, and use **Change photo / Reset cover** to customize each scene. The original cover remains the default; photos are resized by the browser.
 
 ## 1. Create the database (Supabase)
 
 1. Open https://supabase.com/dashboard and create a project.
 2. Open **SQL Editor** → **New query**.
-3. Copy everything from `supabase/schema.sql`, paste it into the SQL editor, and click **Run**. The schema creates the manuscript, credential, session, and rate-limit tables. It restricts direct access to the backend's service role.
+3. Copy everything from `supabase/schema.sql`, paste it into the SQL editor, and click **Run**. Then run `supabase/shire-migration.sql` as a second query. The schemas create the manuscript, credential, session, rate-limit, comment and cover tables. It restricts direct access to the backend's service role.
 4. In the Supabase project's **Settings → API Keys**, copy the project URL and either the **Secret key** (`sb_secret_...`) or legacy **service_role** key. Do not use the anonymous/publishable key, and do not upload the secret to GitHub.
 
 ## 2. Deploy to Vercel
@@ -41,7 +49,7 @@ The admin password and database secret are not stored in this ZIP. At the first 
 4. Click **Done writing**. Changes are saved to your Supabase database and become visible to readers when they load or refresh.
 5. Use **Admin → Log out** to return to read-only mode.
 
-Scene 1 is seeded in source as a fallback and is not duplicated on each deployment. Once the manuscript is saved, the database is authoritative. Existing scenes and changes persist through redeployments. Notes remain admin-only.
+Scene 1 is seeded in source as a fallback and is not duplicated on each deployment. Once the manuscript is saved, the database is authoritative. Existing scenes and changes persist through redeployments. Private notes remain admin-only. Public summaries are visible to readers.
 
 ## Run locally
 
@@ -51,7 +59,7 @@ Install Node.js 22 or later, then open a terminal in the extracted project folde
 npm run dev
 ```
 
-Open http://localhost:3000. With no database environment variables the original scene is readable, but all admin writes are disabled. For full functionality copy `.env.example` to `.env.local` and fill in your Supabase and admin values (run the schema first). The local server uses the same database as the supplied Supabase project.
+Open http://localhost:3000. With no database environment variables the original scene is readable, but all admin writes are disabled. For full functionality copy `.env.example` to `.env.local` and fill in your Supabase and admin values (run both SQL files first). The local server uses the same database as the supplied Supabase project.
 
 ```bash
 npm run build
@@ -70,6 +78,7 @@ autumn-dreams-vercel/
   lib/supabase-store.js    Server-only Supabase Data API adapter
   lib/initial-scenes.js    Full original Scene 1 seed
   supabase/schema.sql     Database schema and secured RPCs
+  supabase/shire-migration.sql   Add comments and cover storage
   scripts/                Build checks, local preview, automated tests
   .env.example            Environment variable names (no secrets)
   .gitignore
